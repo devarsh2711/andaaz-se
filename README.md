@@ -10,7 +10,7 @@ Made for the WeMakeDevs x AWS Winter Hackathon, December 2026.
 
 1. You record yourself (or anyone) cooking and talking, in Hindi, English or a mix, or upload a voice note.
 2. The recording is stored in Amazon S3, and that's also where the app plays it back from.
-3. The audio is turned into short lines with timestamps. Hinglish is handled because nobody at home talks in only one language.
+3. Amazon Transcribe turns it into text with word timestamps. I turned on multi-language detection (hi-IN + en-IN) because nobody at home talks in only one language. The app groups the words into short timestamped lines.
 4. A Strands agent (AWS's open-source agent SDK) reads the timestamped lines, calls a kitchen-measures tool, and returns a structured recipe (ingredients, steps, cues, tips).
 5. The web page shows one step at a time, with a button to hear that step from the original audio.
 
@@ -18,23 +18,30 @@ Made for the WeMakeDevs x AWS Winter Hackathon, December 2026.
 flowchart LR
   A[Browser] -->|audio| B[FastAPI]
   B --> C[(Amazon S3)]
-  C --> D[Speech to text]
+  C --> D[Amazon Transcribe]
   D --> E[Strands agent]
   E --> G[kitchen_measure tool]
-  E --> F[LLM]
+  E --> F[Model: Gemini / Bedrock]
   B -->|recipe| A
 ```
 
 ### What runs where (and why)
 
-My AWS account is new and on the free plan. Amazon Transcribe isn't available on that plan, and Bedrock calls were blocked on the account during the hackathon. So the app has two switches in `.env`:
+| Step | What I used |
+|---|---|
+| Storing and playing back the recording | **Amazon S3** |
+| Speech to text (Hindi + English, word timestamps) | **Amazon Transcribe** with `hi-IN` + `en-IN` language detection |
+| The agent loop, tool calls and typed output | **Strands Agents** (AWS open source) |
+| The model behind the agent | Gemini (`gemini-3.6-flash`) |
 
-| Setting | What I used | The other option, already in the code |
-|---|---|---|
-| `TRANSCRIBER` | `gemini`: Gemini transcribes the audio from S3 | `aws`: Amazon Transcribe with `hi-IN` + `en-IN` language detection |
-| `MODEL_PROVIDER` | `gemini`: the Strands agent runs on Gemini | `bedrock`: the same Strands agent on Amazon Bedrock |
+I built the agent for Amazon Bedrock first (`MODEL_PROVIDER=bedrock`, tested with Amazon Nova). My AWS account was created during the hackathon, and Bedrock calls were refused on it ("Operation not allowed") even after upgrading to the paid plan, so I added a Gemini option to Strands to keep going. Switching back is just a change in `.env`, with no code changes:
 
-On a paid AWS account, setting both to `aws` / `bedrock` runs the whole thing on AWS with no code changes.
+```
+MODEL_PROVIDER=bedrock
+BEDROCK_MODEL_ID=amazon.nova-pro-v1:0
+```
+
+There's also `TRANSCRIBER=gemini` for AWS free-plan accounts, where Amazon Transcribe isn't available.
 
 ## The tricky part
 
@@ -59,10 +66,9 @@ aws s3 mb s3://your-bucket-name --region us-east-1
 Put the bucket name in `.env`. For the setup I used, also add:
 
 ```
-TRANSCRIBER=gemini
 MODEL_PROVIDER=gemini
 GEMINI_API_KEY=your-key
-GEMINI_MODEL_ID=gemini-3.8-flash
+GEMINI_MODEL_ID=gemini-3.6-flash
 ```
 
 Then:
@@ -101,4 +107,4 @@ To test without recording anything, use the "Paste transcript" tab with `samples
 - Saving recipes to a shared family cookbook (Cognito + DynamoDB)
 - Deploying it on Lambda with SAM instead of running it locally
 
-Built with Strands Agents, Amazon S3, FastAPI, boto3 and the Gemini API.
+Built with Amazon S3, Amazon Transcribe, Strands Agents, FastAPI, boto3 and the Gemini API.
