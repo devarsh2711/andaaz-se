@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Andaaz Se: home recipes, with the andaaz intact</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#fbf6ee; --card:#fffdf9; --ink:#2b1d14; --muted:#7a6656; --line:#eadfce;
+    --accent:#b4441f; --accent-ink:#fff; --saffron:#f2a93b; --leaf:#3f7d4e; --ask:#fff4dc; --ask-line:#f0cf87;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif}
+  .wrap{max-width:980px;margin:0 auto;padding:28px 20px 80px}
+  header{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;margin-bottom:26px}
+  h1,h2,h3{font-family:Fraunces,Georgia,serif;margin:0}
+  h1{font-size:40px;color:var(--accent)}
+  header p{margin:0;color:var(--muted)}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px;margin-bottom:20px}
+  .tabs{display:flex;gap:6px;margin-bottom:16px;flex-wrap:wrap}
+  .tab{border:1px solid var(--line);background:none;padding:8px 14px;border-radius:999px;cursor:pointer;font:inherit;color:var(--muted)}
+  .tab.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+  label{display:block;font-weight:500;margin:0 0 6px}
+  input[type=text],textarea{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:10px;font:inherit;background:#fff}
+  textarea{min-height:160px}
+  .row{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:14px}
+  .btn{background:var(--accent);color:var(--accent-ink);border:0;border-radius:10px;padding:11px 18px;font:600 15px Inter,sans-serif;cursor:pointer}
+  .btn:disabled{opacity:.5;cursor:default}
+  .btn.ghost{background:none;color:var(--ink);border:1px solid var(--line)}
+  .rec-dot{width:12px;height:12px;border-radius:50%;background:var(--accent);display:inline-block;animation:pulse 1s infinite}
+  @keyframes pulse{50%{opacity:.25}}
+  .hidden{display:none!important}
+  .muted{color:var(--muted)}
+  .progress{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 10px}
+  .pill{padding:6px 12px;border-radius:999px;border:1px solid var(--line);color:var(--muted);font-size:14px}
+  .pill.on{background:var(--saffron);border-color:var(--saffron);color:var(--ink);font-weight:600}
+  .pill.done{background:#e8f2ea;border-color:#cfe3d4;color:var(--leaf)}
+  .error{color:#a3261b;white-space:pre-wrap}
+  .grid{display:grid;grid-template-columns:320px 1fr;gap:20px}
+  @media (max-width:820px){.grid{grid-template-columns:1fr}}
+  .ing{list-style:none;padding:0;margin:12px 0 0}
+  .ing li{padding:9px 0;border-bottom:1px dashed var(--line)}
+  .ing b{font-weight:600}
+  .est{font-size:12px;background:var(--ask);border:1px solid var(--ask-line);border-radius:6px;padding:1px 6px;margin-left:4px}
+  .said{font-size:14px;color:var(--muted)}
+  .stepnav{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+  .stepno{font-size:14px;color:var(--muted);letter-spacing:.04em;text-transform:uppercase}
+  .instruction{font-size:24px;line-height:1.35;font-family:Fraunces,Georgia,serif;margin:6px 0 16px}
+  .cue{background:#eef6ef;border-left:4px solid var(--leaf);padding:10px 14px;border-radius:8px;margin-bottom:14px}
+  .dadi{background:#f7efe4;border-radius:10px;padding:12px 14px;margin-bottom:14px}
+  .dadi q{font-style:italic}
+  .ask{background:var(--ask);border:1px solid var(--ask-line);border-radius:10px;padding:12px 14px}
+  .ask .row{margin-top:8px}
+  .answered{color:var(--leaf);font-weight:500}
+  .steps{list-style:none;padding:0;margin:14px 0 0;counter-reset:s}
+  .steps li{padding:8px 10px;border-radius:8px;cursor:pointer;display:flex;gap:8px}
+  .steps li:hover,.steps li.on{background:#f4ebde}
+  .steps li .flag{margin-left:auto}
+  .tips li{margin-bottom:6px}
+  footer{margin-top:30px;color:var(--muted);font-size:13px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Andaaz Se</h1>
+    <p>Home recipes cooked by andaaz, written down for first-timers.</p>
+  </header>
+
+  <!-- 1. create -->
+  <section class="card" id="create">
+    <h2 style="font-size:22px;margin-bottom:14px">Record the cook while they cook</h2>
+    <div class="tabs">
+      <button class="tab on" data-tab="record">Record</button>
+      <button class="tab" data-tab="upload">Upload audio</button>
+      <button class="tab" data-tab="paste">Paste transcript</button>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+      <div><label for="cook">Who's cooking?</label>
+      <input type="text" id="cook" placeholder="Your name"></div>
+      <div><label for="title">What's being made? (optional)</label>
+      <input type="text" id="title" placeholder="Adrak wali chai"></div>
+    </div>
+
+    <div data-pane="record">
+      <div class="row">
+        <button class="btn" id="recBtn">Start recording</button>
+        <span id="recState" class="muted">Put the phone near the stove and talk the way you normally would.</span>
+      </div>
+      <audio id="recPreview" controls class="hidden" style="margin-top:12px;width:100%"></audio>
+    </div>
+    <div data-pane="upload" class="hidden">
+      <div class="row"><input type="file" id="file" accept="audio/*,.m4a,.mp3,.wav,.ogg,.webm,.flac"></div>
+    </div>
+    <div data-pane="paste" class="hidden">
+      <p class="muted" style="margin:12px 0 6px">For testing without audio: one line per thing the cook says.</p>
+      <textarea id="paste"></textarea>
+    </div>
+    <div class="row"><button class="btn" id="goBtn" disabled>Make the recipe</button></div>
+  </section>
+
+  <!-- 2. progress -->
+  <section class="card hidden" id="progressCard">
+    <div class="progress">
+      <span class="pill" data-s="uploaded">Saved to S3</span>
+      <span class="pill" data-s="transcribing">Listening</span>
+      <span class="pill" data-s="writing">Writing the recipe</span>
+      <span class="pill" data-s="done">Ready</span>
+    </div>
+    <div id="progressMsg" class="muted"></div>
+  </section>
+
+  <!-- 3. recipe -->
+  <section id="recipe" class="hidden">
+    <div class="card">
+      <div class="row" style="margin:0;justify-content:space-between">
+        <div>
+          <h2 id="rTitle" style="font-size:30px"></h2>
+          <div id="rMeta" class="muted"></div>
+        </div>
+        <button class="btn ghost" id="newBtn">New recipe</button>
+      </div>
+    </div>
+    <div class="grid">
+      <div>
+        <div class="card">
+          <h3>Ingredients</h3>
+          <ul class="ing" id="rIng"></ul>
+        </div>
+        <div class="card">
+          <h3>All steps</h3>
+          <ul class="steps" id="rSteps"></ul>
+        </div>
+      </div>
+      <div>
+        <div class="card" id="stepCard">
+          <div class="stepnav">
+            <span class="stepno" id="sNo"></span>
+            <span>
+              <button class="btn ghost" id="prevBtn">&larr; Back</button>
+              <button class="btn" id="nextBtn">Next &rarr;</button>
+            </span>
+          </div>
+          <div class="instruction" id="sText"></div>
+          <div class="cue hidden" id="sCue"></div>
+          <div class="dadi" id="sDadi"></div>
+          <div class="ask hidden" id="sAsk"></div>
+        </div>
+        <div class="card hidden" id="tipsCard">
+          <h3 id="tipsTitle">Tips</h3>
+          <ul class="tips" id="rTips"></ul>
+        </div>
+      </div>
+    </div>
+    <audio id="player" preload="auto"></audio>
+  </section>
+
+  <footer>Built on AWS: Amazon S3, Amazon Transcribe, Strands Agents on Amazon Bedrock.</footer>
+</div>
+
+<script>
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let tab = "record", recBlob = null, recorder = null, chunks = [], timer = null;
+let current = null, stepIdx = 0, stopAt = null;
+// the person speaking in the recording; "the cook" if no name was given
+const cookName = (cap) => (current && current.cook) || (cap ? "The cook" : "the cook");
+
+// ---- tabs ----
+document.querySelectorAll(".tab").forEach(b => b.onclick = () => {
+  tab = b.dataset.tab;
+  document.querySelectorAll(".tab").forEach(x => x.classList.toggle("on", x === b));
+  document.querySelectorAll("[data-pane]").forEach(p => p.classList.toggle("hidden", p.dataset.pane !== tab));
+  updateGo();
+});
+function updateGo(){
+  $("#goBtn").disabled = !((tab==="record" && recBlob) || (tab==="upload" && $("#file").files.length) || (tab==="paste" && $("#paste").value.trim()));
+}
+$("#file").onchange = updateGo; $("#paste").oninput = updateGo;
+
+// ---- recording ----
+$("#recBtn").onclick = async () => {
+  if (recorder && recorder.state === "recording") { recorder.stop(); return; }
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({audio:true});
+    chunks = []; recBlob = null;
+    recorder = new MediaRecorder(stream);
+    recorder.ondataavailable = e => chunks.push(e.data);
+    recorder.onstop = () => {
+      stream.getTracks().forEach(t => t.stop()); clearInterval(timer);
+      recBlob = new Blob(chunks, {type: recorder.mimeType || "audio/webm"});
+      $("#recPreview").src = URL.createObjectURL(recBlob); $("#recPreview").classList.remove("hidden");
+      $("#recBtn").textContent = "Record again"; $("#recState").textContent = "Got it. Listen back, then make the recipe.";
+      updateGo();
+    };
+    recorder.start();
+    const t0 = Date.now();
+    $("#recBtn").textContent = "Stop";
+    timer = setInterval(() => {
+      const s = Math.floor((Date.now()-t0)/1000);
+      $("#recState").innerHTML = `<span class="rec-dot"></span> Recording ${Math.floor(s/60)}:${String(s%60).padStart(2,"0")}`;
+    }, 500);
+  } catch (e) { $("#recState").textContent = "Microphone blocked: " + e.message; }
+};
+
+// ---- submit ----
+$("#goBtn").onclick = async () => {
+  $("#goBtn").disabled = true;
+  let res;
+  try {
+    if (tab === "paste") {
+      res = await fetch("/api/recipes/text", {method:"POST", headers:{"Content-Type":"application/json"},
+        body: JSON.stringify({transcript: $("#paste").value, title: $("#title").value, cook: $("#cook").value})});
+    } else {
+      const fd = new FormData();
+      if (tab === "record") {
+        const ext = (recBlob.type.includes("ogg") ? "ogg" : recBlob.type.includes("mp4") ? "m4a" : "webm");
+        fd.append("audio", recBlob, "recording." + ext);
+      } else fd.append("audio", $("#file").files[0]);
+      fd.append("title", $("#title").value);
+      fd.append("cook", $("#cook").value);
+      res = await fetch("/api/recipes", {method:"POST", body: fd});
+    }
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.detail || res.statusText);
+    location.hash = "r=" + data.id;
+    poll(data.id);
+  } catch (e) { showProgress("error", e.message); $("#goBtn").disabled = false; }
+};
+
+const ORDER = ["uploaded","transcribing","writing","done"];
+function showProgress(status, msg){
+  $("#progressCard").classList.remove("hidden");
+  const i = ORDER.indexOf(status);
+  document.querySelectorAll(".pill").forEach(p => {
+    const j = ORDER.indexOf(p.dataset.s);
+    p.classList.toggle("on", j === i); p.classList.toggle("done", i >= 0 && j < i);
+  });
+  $("#progressMsg").className = status === "error" ? "error" : "muted";
+  $("#progressMsg").textContent = msg || "";
+}
+
+async function poll(id){
+  $("#create").classList.add("hidden");
+  for(;;){
+    const res = await fetch("/api/recipes/" + id);
+    if (res.status === 404) { showProgress("error", "Recipe not found."); $("#create").classList.remove("hidden"); return; }
+    const d = await res.json();
+    if (d.status === "done") { $("#progressCard").classList.add("hidden"); render(d, id); return; }
+    showProgress(d.status, d.message);
+    if (d.status === "error") { $("#create").classList.remove("hidden"); $("#goBtn").disabled = false; return; }
+    await new Promise(r => setTimeout(r, 2500));
+  }
+}
+
+// ---- recipe view ----
+function render(d, id){
+  current = {...d, id}; stepIdx = 0;
+  const r = d.recipe;
+  $("#recipe").classList.remove("hidden");
+  $("#rTitle").textContent = r.title;
+  const asks = r.steps.filter(s => s.ask_dadi && !s.dadi_answer).length;
+  $("#rMeta").textContent = [r.serves && "Serves " + r.serves, r.total_time, `${r.steps.length} steps`,
+    asks ? `${asks} question${asks>1?"s":""} for ${cookName()}` : "No open questions"].filter(Boolean).join(" · ");
+  $("#rIng").innerHTML = r.ingredients.map(i => `<li><b>${esc(i.name)}</b>: ${esc(i.amount)}${i.is_estimate?'<span class="est">estimate</span>':""}
+    ${i.dadi_said ? `<div class="said">${esc(cookName(true))} said: “${esc(i.dadi_said)}”</div>` : ""}</li>`).join("");
+  $("#rTips").innerHTML = (r.tips||[]).map(t => `<li>${esc(t)}</li>`).join("");
+  $("#tipsCard").classList.toggle("hidden", !(r.tips||[]).length);
+  $("#tipsTitle").textContent = `${cookName(true)}'s tips`;
+  if (d.has_audio) $("#player").src = `/api/recipes/${id}/audio`;
+  showStep();
+}
+
+function showStep(){
+  const steps = current.recipe.steps, s = steps[stepIdx];
+  $("#sNo").textContent = `Step ${stepIdx+1} of ${steps.length}`;
+  $("#sText").textContent = s.instruction;
+  $("#sCue").classList.toggle("hidden", !s.cue);
+  $("#sCue").innerHTML = s.cue ? `<b>You'll know it's ready when:</b> ${esc(s.cue)}` : "";
+  const canPlay = current.has_audio && s.start_seconds != null;
+  $("#sDadi").innerHTML = `<div class="said" style="margin-bottom:4px">In ${esc(cookName())}'s words</div><q>${esc(s.dadi_said)}</q>
+    ${canPlay ? `<div class="row" style="margin-top:8px"><button class="btn ghost" id="hearBtn">▶ Hear ${esc(cookName())} say it</button></div>` : ""}`;
+  if (canPlay) $("#hearBtn").onclick = () => hear(stepIdx);
+  const ask = $("#sAsk");
+  if (s.ask_dadi) {
+    ask.classList.remove("hidden");
+    ask.innerHTML = `<b>Ask ${esc(cookName())}:</b> ${esc(s.ask_dadi)}
+      ${s.dadi_answer ? `<div class="answered" style="margin-top:6px">${esc(cookName(true))} says: ${esc(s.dadi_answer)}</div>` : ""}
+      <div class="row"><input type="text" id="ansIn" placeholder="The answer, e.g. 'a 1-inch piece'" value="${esc(s.dadi_answer||"")}" style="flex:1;min-width:200px">
+      <button class="btn" id="ansBtn">Save</button></div>`;
+    $("#ansBtn").onclick = () => saveAnswer(s.number, $("#ansIn").value);
+  } else ask.classList.add("hidden");
+  $("#prevBtn").disabled = stepIdx === 0;
+  $("#nextBtn").disabled = stepIdx === steps.length - 1;
+  $("#rSteps").innerHTML = steps.map((x,i) => `<li class="${i===stepIdx?"on":""}" data-i="${i}"><span>${i+1}.</span><span>${esc(x.instruction)}</span>
+    ${x.ask_dadi && !x.dadi_answer ? '<span class="flag" title="Open question for the cook">❓</span>' : ""}</li>`).join("");
+  document.querySelectorAll("#rSteps li").forEach(li => li.onclick = () => { stepIdx = +li.dataset.i; showStep(); });
+}
+
+function hear(i){
+  const steps = current.recipe.steps, p = $("#player");
+  const later = steps.slice(i+1).map(s => s.start_seconds).filter(t => t != null && t > steps[i].start_seconds);
+  stopAt = later.length ? Math.min(...later) : null;
+  p.currentTime = Math.max(0, steps[i].start_seconds - 0.3);
+  p.play();
+}
+$("#player").ontimeupdate = () => { const p = $("#player"); if (stopAt != null && p.currentTime >= stopAt) { p.pause(); stopAt = null; } };
+
+async function saveAnswer(number, answer){
+  const res = await fetch(`/api/recipes/${current.id}/answers`, {method:"POST", headers:{"Content-Type":"application/json"},
+    body: JSON.stringify({step_number: number, answer})});
+  if (res.ok) { current.recipe.steps.find(s => s.number === number).dadi_answer = answer.trim() || null; render(current, current.id); stepIdx = current.recipe.steps.findIndex(s => s.number === number); showStep(); }
+}
+
+$("#prevBtn").onclick = () => { if (stepIdx > 0) { stepIdx--; showStep(); } };
+$("#nextBtn").onclick = () => { if (stepIdx < current.recipe.steps.length-1) { stepIdx++; showStep(); } };
+document.addEventListener("keydown", e => {
+  if (!current || e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA") return;
+  if (e.key === "ArrowRight") $("#nextBtn").click();
+  if (e.key === "ArrowLeft") $("#prevBtn").click();
+});
+$("#newBtn").onclick = () => { location.hash = ""; location.reload(); };
+
+// reopen a recipe from the link
+const m = location.hash.match(/r=([a-f0-9]+)/);
+if (m) poll(m[1]);
+</script>
+</body>
+</html>
