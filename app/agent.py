@@ -42,6 +42,15 @@ def kitchen_measure(phrase: str, ingredient: str = "") -> dict:
 
 
 def _model():
+    # Bedrock by default. MODEL_PROVIDER=gemini is a fallback I added while my
+    # new AWS account was stuck in verification and Bedrock calls were blocked.
+    if os.getenv("MODEL_PROVIDER", "bedrock").lower() == "gemini":
+        from strands.models.gemini import GeminiModel  # needs: pip install google-genai
+        return GeminiModel(
+            client_args={"api_key": os.environ["GEMINI_API_KEY"]},
+            model_id=os.getenv("GEMINI_MODEL_ID", "gemini-flash-latest"),
+            params={"temperature": 0.2},
+        )
     kwargs = {"temperature": 0.2}
     if os.getenv("BEDROCK_MODEL_ID"):
         kwargs["model_id"] = os.environ["BEDROCK_MODEL_ID"]
