@@ -17,7 +17,8 @@ Rules:
 2. For EVERY vague or home measure (chutki, chammach, katori, mutthi, thoda sa, itna,
    andaaz se, a glass, ...) call the kitchen_measure tool, always passing the ingredient.
    Put the tool's estimate into `amount` as it is. Do not convert it into other units
-   or replace it with your own guess.
+   or replace it with your own guess. Look up all the measures together in one turn
+   (several kitchen_measure calls at once), not one per turn.
    Keep the cook's own words in `dadi_said` and set `is_estimate` to true.
 3. Each step: one clear action in simple English. Copy the cook's original words for that
    step into `dadi_said` (original script, do not translate), and set `start_seconds` to the
