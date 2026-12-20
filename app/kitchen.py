@@ -40,13 +40,25 @@ MEASURES = {
 }
 
 
+# A plain "chammach" of tea leaves, sugar or masala is a regular teaspoon at home,
+# but a "chammach" of ghee, oil or atta is closer to a tablespoon.
+SMALL_SPOON_INGREDIENTS = (
+    "tea", "patti", "chai", "sugar", "cheeni", "salt", "namak", "masala", "elaichi",
+    "cardamom", "haldi", "turmeric", "mirch", "chilli", "pepper", "jeera", "cumin",
+    "coffee", "ajwain", "saunf", "rai", "dhaniya", "coriander",
+)
+
+
 def lookup(phrase: str, ingredient: str = "") -> dict:
     """Return the best standard estimate for a vague home measure."""
     p = phrase.strip().lower()
+    ing = ingredient.lower()
     # longest matching key wins, so "chhota chammach" beats "chammach"
     for key in sorted(MEASURES, key=len, reverse=True):
         if key in p:
             estimate, confidence, note = MEASURES[key]
+            if key in ("chammach", "चम्मच") and any(w in ing for w in SMALL_SPOON_INGREDIENTS):
+                estimate, note = "about 1 tsp (a regular kitchen spoon)", None
             # multiplier words like "do" (2), "aadha" (half)
             mult = ""
             for word, label in (("aadha", "half of "), ("आधा", "half of "), ("do ", "2 x "), ("दो ", "2 x "), ("teen ", "3 x "), ("तीन ", "3 x ")):

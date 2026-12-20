@@ -15,7 +15,7 @@ _s3 = None
 _transcribe = None
 
 MEDIA_FORMATS = {"mp3": "mp3", "mp4": "mp4", "m4a": "mp4", "wav": "wav", "flac": "flac",
-                 "ogg": "ogg", "webm": "webm", "amr": "amr"}
+                 "ogg": "ogg", "webm": "webm", "weba": "webm", "amr": "amr"}
 
 
 def s3():

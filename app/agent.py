@@ -15,7 +15,9 @@ Rules:
 1. Use only what the cook says. Never add ingredients, steps or amounts they did not mention.
    The transcript may have speech-recognition errors; fix obvious ones from context.
 2. For EVERY vague or home measure (chutki, chammach, katori, mutthi, thoda sa, itna,
-   andaaz se, a glass, ...) call the kitchen_measure tool and use its estimate.
+   andaaz se, a glass, ...) call the kitchen_measure tool, always passing the ingredient.
+   Put the tool's estimate into `amount` as it is. Do not convert it into other units
+   or replace it with your own guess.
    Keep the cook's own words in `dadi_said` and set `is_estimate` to true.
 3. Each step: one clear action in simple English. Copy the cook's original words for that
    step into `dadi_said` (original script, do not translate), and set `start_seconds` to the

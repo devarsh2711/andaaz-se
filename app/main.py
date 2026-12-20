@@ -1,4 +1,5 @@
 """Andaaz Se API: upload a home cook's commentary, get back a recipe a first-timer can follow."""
+import os
 import pathlib
 import threading
 import uuid
@@ -26,7 +27,12 @@ PROGRESS: dict[str, dict] = {}
 def _run(recipe_id: str, title: str, cook: str, audio_key: str | None = None, text: str | None = None):
     record = {"id": recipe_id, "title_hint": title, "cook": cook, "audio_key": audio_key}
     try:
-        if audio_key:
+        if audio_key and os.getenv("TRANSCRIBER", "aws").lower() == "gemini":
+            PROGRESS[recipe_id] = {"status": "transcribing", "message": "Listening to the recording (Gemini)..."}
+            from .transcribe_gemini import transcribe
+            audio = aws.s3().get_object(Bucket=aws.BUCKET, Key=audio_key)["Body"].read()
+            segments = transcribe(audio, audio_key.rsplit(".", 1)[-1])
+        elif audio_key:
             PROGRESS[recipe_id] = {"status": "transcribing", "message": "Listening to the recording (Amazon Transcribe)..."}
             job = aws.start_transcription(recipe_id, audio_key)
             transcript = aws.wait_for_transcript(job, recipe_id)
